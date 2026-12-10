@@ -6,8 +6,16 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
-    subtitle: 'Inventory Management System'
+    subtitle: 'Inventory Management System',
+    primary: 'Primary navigation',
+    openMenu: 'Open menu',
+    closeMenu: 'Close menu',
+    collapseSidebar: 'Collapse sidebar',
+    expandSidebar: 'Expand sidebar',
+    switchToDark: 'Dark mode',
+    switchToLight: 'Light mode'
   },
 
   // Dashboard
@@ -127,6 +135,52 @@ export default {
       expectedDelivery: 'Expected Delivery',
       actualDelivery: 'Actual Delivery'
     }
+  },
+
+  restocking: {
+    title: 'Restocking',
+    description: 'Set a budget and review recommended purchases based on forecasted demand',
+    budget: 'Budget',
+    budgetLabel: 'Restocking budget (USD)',
+    spent: 'Spent',
+    remaining: 'Remaining',
+    overBudget: 'Over budget',
+    coverage: 'Forecast Covered',
+    selectedItems: 'Selected Items',
+    leadTime: 'Order Lead Time',
+    days: '{count} days',
+    recommended: 'Recommended Purchases',
+    noRecommendations: 'The current budget is too low to recommend any purchases.',
+    placeOrder: 'Place Order',
+    submitting: 'Submitting...',
+    orderPlaced: 'Order {id} placed. Expected delivery: {date}.',
+    viewOrders: 'View in Orders',
+    orderFailed: 'Failed to place order',
+    loadFailed: 'Failed to load demand forecasts',
+    table: {
+      select: 'Select',
+      sku: 'SKU',
+      item: 'Item',
+      category: 'Category',
+      trend: 'Trend',
+      unitCost: 'Unit Cost',
+      leadTime: 'Lead Time',
+      forecast: 'Forecast',
+      quantity: 'Quantity',
+      lineTotal: 'Line Total'
+    }
+  },
+
+  submittedOrders: {
+    title: 'Submitted Orders',
+    empty: 'No restocking orders have been submitted yet.',
+    orderId: 'Order ID',
+    submitted: 'Submitted',
+    items: 'Items',
+    total: 'Total Cost',
+    leadTime: 'Lead Time',
+    expectedDelivery: 'Expected Delivery',
+    status: 'Status'
   },
 
   // Finance/Spending
