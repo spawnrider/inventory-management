@@ -5,6 +5,43 @@
       <p>{{ t('orders.description') }}</p>
     </div>
 
+    <div class="card submitted-orders">
+      <div class="card-header">
+        <h3 class="card-title">{{ t('submittedOrders.title') }} ({{ restockingOrders.length }})</h3>
+      </div>
+      <div v-if="restockingError" class="error">{{ restockingError }}</div>
+      <div v-else-if="restockingOrders.length === 0" class="empty-state">{{ t('submittedOrders.empty') }}</div>
+      <div v-else class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ t('submittedOrders.orderId') }}</th>
+              <th>{{ t('submittedOrders.submitted') }}</th>
+              <th>{{ t('submittedOrders.items') }}</th>
+              <th>{{ t('submittedOrders.total') }}</th>
+              <th>{{ t('submittedOrders.leadTime') }}</th>
+              <th>{{ t('submittedOrders.expectedDelivery') }}</th>
+              <th>{{ t('submittedOrders.status') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="order in restockingOrders" :key="order.id">
+              <td><strong>{{ order.id }}</strong></td>
+              <td>{{ formatDate(order.created_date) }}</td>
+              <td>
+                <div>{{ t('orders.itemsCount', { count: order.items.length }) }}</div>
+                <div class="items-summary-text">{{ summarizeItems(order.items) }}</div>
+              </td>
+              <td><strong>${{ Number(order.total_cost).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}</strong></td>
+              <td>{{ t('restocking.days', { count: order.lead_time_days }) }}</td>
+              <td>{{ formatDate(order.expected_delivery_date) }}</td>
+              <td><span class="badge info">{{ order.status }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else>
@@ -95,6 +132,8 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+    const restockingOrders = ref([])
+    const restockingError = ref(null)
 
     // Use shared filters
     const {
@@ -122,6 +161,21 @@ export default {
       } finally {
         loading.value = false
       }
+    }
+
+    // Restocking orders are independent of the Orders filters
+    const loadRestockingOrders = async () => {
+      try {
+        restockingError.value = null
+        restockingOrders.value = await api.getRestockingOrders()
+      } catch (err) {
+        restockingError.value = 'Failed to load submitted orders: ' + err.message
+      }
+    }
+
+    const summarizeItems = (items) => {
+      const shown = items.slice(0, 3).map(i => `${i.item_sku} x ${i.quantity}`).join(', ')
+      return items.length > 3 ? `${shown}, +${items.length - 3}` : shown
     }
 
     // Watch for filter changes and reload data
@@ -153,13 +207,19 @@ export default {
       })
     }
 
-    onMounted(loadOrders)
+    onMounted(() => {
+      loadRestockingOrders()
+      loadOrders()
+    })
 
     return {
       t,
       loading,
       error,
       orders,
+      restockingOrders,
+      restockingError,
+      summarizeItems,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
@@ -172,6 +232,22 @@ export default {
 </script>
 
 <style scoped>
+.submitted-orders {
+  margin-bottom: 2rem;
+  border-left: 4px solid #2563eb;
+}
+
+.empty-state {
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.items-summary-text {
+  font-size: 0.813rem;
+  color: var(--text-muted);
+}
+
 /* Fixed table layout to prevent column shifting */
 .orders-table {
   table-layout: fixed;
@@ -210,7 +286,7 @@ export default {
 
 .items-summary {
   cursor: pointer;
-  color: #3b82f6;
+  color: var(--accent);
   font-weight: 500;
   list-style: none;
   user-select: none;
@@ -234,7 +310,7 @@ export default {
 }
 
 .items-summary:hover {
-  color: #2563eb;
+  color: var(--accent);
   text-decoration: underline;
 }
 
@@ -244,8 +320,8 @@ export default {
   top: 100%;
   left: 0;
   margin-top: 0.5rem;
-  background: white;
-  border: 1px solid #e2e8f0;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 8px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   padding: 0.75rem;
@@ -259,7 +335,7 @@ export default {
   flex-direction: column;
   gap: 0.25rem;
   padding: 0.5rem;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .item-entry:last-child {
@@ -269,11 +345,11 @@ export default {
 .item-name {
   font-size: 0.875rem;
   font-weight: 500;
-  color: #0f172a;
+  color: var(--text);
 }
 
 .item-meta {
   font-size: 0.813rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 </style>
